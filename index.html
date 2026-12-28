@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>服飾商品資料庫查詢與管理系統</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 24px;
+      color: #222;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    header {
+      background: #fff;
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 12px 0;
+      font-size: 24px;
+    }
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input, select {
+      padding: 10px 14px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    input {
+      flex: 1;
+      min-width: 220px;
+    }
+    .stats {
+      margin-left: auto;
+      font-size: 14px;
+      color: #555;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    }
+    .card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background: #eaeef2;
+    }
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+    .meta {
+      font-size: 13px;
+      color: #666;
+    }
+    .price {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #d946ef;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>服飾商品資料庫 Dashboard</h1>
+      <div class="controls">
+        <input type="text" id="searchInput" placeholder="搜尋商品名稱、品牌或編號..." />
+        <select id="categorySelect">
+          <option value="all">所有分類</option>
+        </select>
+        <div class="stats" id="stats">共 0 件商品</div>
+      </div>
+    </header>
+    <div class="grid" id="productGrid"></div>
+  </div>
+
+  <script>
+    const products = [{"product_id":"P0001","product_name":"純棉T恤 01款","category_name":"上衣","brand_name":"Urban Leaf","color":"白色","size":"M","price":610.0,"stock_qty":7,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/top\/product-021.jpg"},{"product_id":"P0002","product_name":"直筒牛仔褲 02款","category_name":"褲子","brand_name":"North Thread","color":"米色","size":"L","price":830.0,"stock_qty":14,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/pants\/product-041.jpg"},{"product_id":"P0003","product_name":"百褶裙 03款","category_name":"裙子","brand_name":"Mode Studio","color":"藍色","size":"XL","price":1050.0,"stock_qty":21,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/skirts\/product-031.jpg"},{"product_id":"P0004","product_name":"防風外套 04款","category_name":"外套","brand_name":"Daily Wear","color":"灰色","size":"S","price":1270.0,"stock_qty":28,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/outwear\/product-049.jpg"},{"product_id":"P0005","product_name":"碎花洋裝 05款","category_name":"洋裝","brand_name":"Peak Active","color":"綠色","size":"M","price":1490.0,"stock_qty":35,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/dresses\/product-001.jpg"},{"product_id":"P0006","product_name":"運動上衣 06款","category_name":"運動服","brand_name":"Urban Leaf","color":"黑色","size":"L","price":1710.0,"stock_qty":4,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/sportswear\/product-011.jpg"},{"product_id":"P0007","product_name":"襯衫 07款","category_name":"上衣","brand_name":"North Thread","color":"白色","size":"XL","price":1930.0,"stock_qty":11,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/top\/product-022.jpg"},{"product_id":"P0008","product_name":"休閒長褲 08款","category_name":"褲子","brand_name":"Mode Studio","color":"米色","size":"S","price":2150.0,"stock_qty":18,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/pants\/product-042.jpg"},{"product_id":"P0009","product_name":"牛仔短裙 09款","category_name":"裙子","brand_name":"Daily Wear","color":"藍色","size":"M","price":2370.0,"stock_qty":25,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/skirts\/product-032.jpg"},{"product_id":"P0010","product_name":"丹寧外套 10款","category_name":"外套","brand_name":"Peak Active","color":"灰色","size":"L","price":500.0,"stock_qty":32,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/outwear\/product-050.jpg"},{"product_id":"P0011","product_name":"無袖洋裝 11款","category_name":"洋裝","brand_name":"Urban Leaf","color":"綠色","size":"XL","price":720.0,"stock_qty":1,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/dresses\/product-002.jpg"},{"product_id":"P0012","product_name":"瑜伽褲 12款","category_name":"運動服","brand_name":"North Thread","color":"黑色","size":"S","price":940.0,"stock_qty":8,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/sportswear\/product-012.jpg"},{"product_id":"P0013","product_name":"針織上衣 13款","category_name":"上衣","brand_name":"Mode Studio","color":"白色","size":"M","price":1160.0,"stock_qty":15,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/top\/product-023.jpg"},{"product_id":"P0014","product_name":"西裝褲 14款","category_name":"褲子","brand_name":"Daily Wear","color":"米色","size":"L","price":1380.0,"stock_qty":22,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/pants\/product-043.jpg"},{"product_id":"P0015","product_name":"長裙 15款","category_name":"裙子","brand_name":"Peak Active","color":"藍色","size":"XL","price":1600.0,"stock_qty":29,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/skirts\/product-033.jpg"},{"product_id":"P0016","product_name":"連帽外套 16款","category_name":"外套","brand_name":"Urban Leaf","color":"灰色","size":"S","price":1820.0,"stock_qty":36,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/outwear\/product-051.jpg"},{"product_id":"P0017","product_name":"長袖洋裝 17款","category_name":"洋裝","brand_name":"North Thread","color":"綠色","size":"M","price":2040.0,"stock_qty":5,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/dresses\/product-003.jpg"},{"product_id":"P0018","product_name":"訓練短褲 18款","category_name":"運動服","brand_name":"Mode Studio","color":"黑色","size":"L","price":2260.0,"stock_qty":12,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/sportswear\/product-013.jpg"},{"product_id":"P0019","product_name":"短袖上衣 19款","category_name":"上衣","brand_name":"Daily Wear","color":"白色","size":"XL","price":390.0,"stock_qty":19,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/top\/product-024.jpg"},{"product_id":"P0020","product_name":"寬褲 20款","category_name":"褲子","brand_name":"Peak Active","color":"米色","size":"S","price":610.0,"stock_qty":26,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/pants\/product-044.jpg"},{"product_id":"P0021","product_name":"A字裙 21款","category_name":"裙子","brand_name":"Urban Leaf","color":"藍色","size":"M","price":830.0,"stock_qty":33,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/skirts\/product-034.jpg"},{"product_id":"P0022","product_name":"西裝外套 22款","category_name":"外套","brand_name":"North Thread","color":"灰色","size":"L","price":1050.0,"stock_qty":2,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/outwear\/product-052.jpg"},{"product_id":"P0023","product_name":"襯衫洋裝 23款","category_name":"洋裝","brand_name":"Mode Studio","color":"綠色","size":"XL","price":1270.0,"stock_qty":9,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/dresses\/product-004.jpg"},{"product_id":"P0024","product_name":"運動外套 24款","category_name":"運動服","brand_name":"Daily Wear","color":"黑色","size":"S","price":1490.0,"stock_qty":16,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/sportswear\/product-014.jpg"},{"product_id":"P0025","product_name":"條紋上衣 25款","category_name":"上衣","brand_name":"Peak Active","color":"白色","size":"M","price":1710.0,"stock_qty":23,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/top\/product-025.jpg"},{"product_id":"P0026","product_name":"棉質短褲 26款","category_name":"褲子","brand_name":"Urban Leaf","color":"米色","size":"L","price":1930.0,"stock_qty":30,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/pants\/product-045.jpg"},{"product_id":"P0027","product_name":"針織裙 27款","category_name":"裙子","brand_name":"North Thread","color":"藍色","size":"XL","price":2150.0,"stock_qty":37,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/skirts\/product-035.jpg"},{"product_id":"P0028","product_name":"羊毛外套 28款","category_name":"外套","brand_name":"Mode Studio","color":"灰色","size":"S","price":2370.0,"stock_qty":6,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/outwear\/product-053.jpg"},{"product_id":"P0029","product_name":"針織洋裝 29款","category_name":"洋裝","brand_name":"Daily Wear","color":"綠色","size":"M","price":500.0,"stock_qty":13,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/dresses\/product-005.jpg"},{"product_id":"P0030","product_name":"慢跑長褲 30款","category_name":"運動服","brand_name":"Peak Active","color":"黑色","size":"L","price":720.0,"stock_qty":20,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/sportswear\/product-015.jpg"},{"product_id":"P0031","product_name":"純棉T恤 31款","category_name":"上衣","brand_name":"Urban Leaf","color":"白色","size":"XL","price":940.0,"stock_qty":27,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/top\/product-026.jpg"},{"product_id":"P0032","product_name":"直筒牛仔褲 32款","category_name":"褲子","brand_name":"North Thread","color":"米色","size":"S","price":1160.0,"stock_qty":34,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/pants\/product-046.jpg"},{"product_id":"P0033","product_name":"百褶裙 33款","category_name":"裙子","brand_name":"Mode Studio","color":"藍色","size":"M","price":1380.0,"stock_qty":3,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/skirts\/product-036.jpg"},{"product_id":"P0034","product_name":"防風外套 34款","category_name":"外套","brand_name":"Daily Wear","color":"灰色","size":"L","price":1600.0,"stock_qty":10,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/outwear\/product-054.jpg"},{"product_id":"P0035","product_name":"碎花洋裝 35款","category_name":"洋裝","brand_name":"Peak Active","color":"綠色","size":"XL","price":1820.0,"stock_qty":17,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/dresses\/product-006.jpg"},{"product_id":"P0036","product_name":"運動上衣 36款","category_name":"運動服","brand_name":"Urban Leaf","color":"黑色","size":"S","price":2040.0,"stock_qty":24,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/sportswear\/product-016.jpg"},{"product_id":"P0037","product_name":"襯衫 37款","category_name":"上衣","brand_name":"North Thread","color":"白色","size":"M","price":2260.0,"stock_qty":31,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/top\/product-027.jpg"},{"product_id":"P0038","product_name":"休閒長褲 38款","category_name":"褲子","brand_name":"Mode Studio","color":"米色","size":"L","price":390.0,"stock_qty":0,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/pants\/product-047.jpg"},{"product_id":"P0039","product_name":"牛仔短裙 39款","category_name":"裙子","brand_name":"Daily Wear","color":"藍色","size":"XL","price":610.0,"stock_qty":7,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/skirts\/product-037.jpg"},{"product_id":"P0040","product_name":"丹寧外套 40款","category_name":"外套","brand_name":"Peak Active","color":"灰色","size":"S","price":830.0,"stock_qty":14,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/outwear\/product-057.jpg"},{"product_id":"P0041","product_name":"無袖洋裝 41款","category_name":"洋裝","brand_name":"Urban Leaf","color":"綠色","size":"M","price":1050.0,"stock_qty":21,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/dresses\/product-007.jpg"},{"product_id":"P0042","product_name":"瑜伽褲 42款","category_name":"運動服","brand_name":"North Thread","color":"黑色","size":"L","price":1270.0,"stock_qty":28,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/sportswear\/product-017.jpg"},{"product_id":"P0043","product_name":"針織上衣 43款","category_name":"上衣","brand_name":"Mode Studio","color":"白色","size":"XL","price":1490.0,"stock_qty":35,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/top\/product-028.jpg"},{"product_id":"P0044","product_name":"西裝褲 44款","category_name":"褲子","brand_name":"Daily Wear","color":"米色","size":"S","price":1710.0,"stock_qty":4,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/pants\/product-048.jpg"},{"product_id":"P0045","product_name":"長裙 45款","category_name":"裙子","brand_name":"Peak Active","color":"藍色","size":"M","price":1930.0,"stock_qty":11,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/skirts\/product-038.jpg"},{"product_id":"P0046","product_name":"連帽外套 46款","category_name":"外套","brand_name":"Urban Leaf","color":"灰色","size":"L","price":2150.0,"stock_qty":18,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/outwear\/product-058.jpg"},{"product_id":"P0047","product_name":"長袖洋裝 47款","category_name":"洋裝","brand_name":"North Thread","color":"綠色","size":"XL","price":2370.0,"stock_qty":25,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/dresses\/product-008.jpg"},{"product_id":"P0048","product_name":"訓練短褲 48款","category_name":"運動服","brand_name":"Mode Studio","color":"黑色","size":"S","price":500.0,"stock_qty":32,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/sportswear\/product-018.jpg"},{"product_id":"P0049","product_name":"短袖上衣 49款","category_name":"上衣","brand_name":"Daily Wear","color":"白色","size":"M","price":720.0,"stock_qty":1,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/top\/product-029.jpg"},{"product_id":"P0050","product_name":"寬褲 50款","category_name":"褲子","brand_name":"Peak Active","color":"米色","size":"L","price":940.0,"stock_qty":8,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/pants\/product-055.jpg"},{"product_id":"P0051","product_name":"A字裙 51款","category_name":"裙子","brand_name":"Urban Leaf","color":"藍色","size":"XL","price":1160.0,"stock_qty":15,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/skirts\/product-039.jpg"},{"product_id":"P0052","product_name":"西裝外套 52款","category_name":"外套","brand_name":"North Thread","color":"灰色","size":"S","price":1380.0,"stock_qty":22,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/outwear\/product-059.jpg"},{"product_id":"P0053","product_name":"襯衫洋裝 53款","category_name":"洋裝","brand_name":"Mode Studio","color":"綠色","size":"M","price":1600.0,"stock_qty":29,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/dresses\/product-009.jpg"},{"product_id":"P0054","product_name":"運動外套 54款","category_name":"運動服","brand_name":"Daily Wear","color":"黑色","size":"L","price":1820.0,"stock_qty":36,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/sportswear\/product-019.jpg"},{"product_id":"P0055","product_name":"條紋上衣 55款","category_name":"上衣","brand_name":"Peak Active","color":"白色","size":"XL","price":2040.0,"stock_qty":5,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/top\/product-030.jpg"},{"product_id":"P0056","product_name":"棉質短褲 56款","category_name":"褲子","brand_name":"Urban Leaf","color":"米色","size":"S","price":2260.0,"stock_qty":12,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/pants\/product-056.jpg"},{"product_id":"P0057","product_name":"針織裙 57款","category_name":"裙子","brand_name":"North Thread","color":"藍色","size":"M","price":390.0,"stock_qty":19,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/skirts\/product-040.jpg"},{"product_id":"P0058","product_name":"羊毛外套 58款","category_name":"外套","brand_name":"Mode Studio","color":"灰色","size":"L","price":610.0,"stock_qty":26,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/outwear\/product-060.jpg"},{"product_id":"P0059","product_name":"針織洋裝 59款","category_name":"洋裝","brand_name":"Daily Wear","color":"綠色","size":"XL","price":830.0,"stock_qty":33,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/dresses\/product-010.jpg"},{"product_id":"P0060","product_name":"慢跑長褲 60款","category_name":"運動服","brand_name":"Peak Active","color":"黑色","size":"S","price":1050.0,"stock_qty":2,"image_url":"https:\/\/raw.githubusercontent.com\/cyc20033\/clothing-search\/main\/sportswear\/product-020.jpg"}];
+
+    const grid = document.getElementById("productGrid");
+    const searchInput = document.getElementById("searchInput");
+    const categorySelect = document.getElementById("categorySelect");
+    const stats = document.getElementById("stats");
+
+    // 建立分類下拉選單
+    const categories = [...new Set(products.map(p => p.category_name))];
+    categories.forEach(cat => {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      categorySelect.appendChild(opt);
+    });
+
+    function render() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const selectedCat = categorySelect.value;
+
+      const filtered = products.filter(p => {
+        const matchCat = selectedCat === "all" || p.category_name === selectedCat;
+        const matchKey = !keyword ||
+          p.product_name.toLowerCase().includes(keyword) ||
+          p.brand_name.toLowerCase().includes(keyword) ||
+          p.product_id.toLowerCase().includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      stats.textContent = `顯示 ${filtered.length} / ${products.length} 件商品`;
+      grid.innerHTML = filtered.map(p => `
+        <div class="card">
+          <img src="${p.image_url}" alt="${p.product_name}" loading="lazy" />
+          <div class="card-body">
+            <span class="badge">${p.category_name}</span>
+            <div class="title">${p.product_name}</div>
+            <div class="meta">${p.brand_name} ｜ ${p.color} ｜ ${p.size}</div>
+            <div class="meta">編號：${p.product_id} ｜ 庫存：${p.stock_qty}</div>
+            <div class="price">NT$ ${Number(p.price).toLocaleString()}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    searchInput.addEventListener("input", render);
+    categorySelect.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
